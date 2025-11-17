@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+        }
+
+        .input-group button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .input-group button:hover {
+            transform: scale(1.05);
+        }
+
+        .input-group button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #666;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .contact-form {
+            display: none;
+            padding: 20px;
+            background: #fff3cd;
+            border-top: 1px solid #ffc107;
+        }
+
+        .contact-form.show {
+            display: block;
+        }
+
+        .contact-form h3 {
+            margin-bottom: 15px;
+            color: #856404;
+        }
+
+        .contact-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+        }
+
+        .contact-form button {
+            width: 100%;
+            padding: 12px;
+            background: #ffc107;
+            color: #856404;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .embed-info {
+            padding: 20px;
+            background: #e8f4f8;
+            border-top: 1px solid #b3d9e6;
+        }
+
+        .embed-info h3 {
+            margin-bottom: 10px;
+            color: #0c5460;
+        }
+
+        .embed-info code {
+            display: block;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 14px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔋 KOBİNERJİ AI Asistan</h1>
+            <p>Daha Aydınlık Bir Gelecek</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot">
+                <div class="message-content">
+                    🔋 Merhaba! KOBİNERJİ AI asistanınız. Enerji verimliliği, mühendislik, lojistik veya insan kaynakları hizmetlerimiz hakkında size nasıl yardımcı olabilirim? 💡
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            AI düşünüyor...
+        </div>
+
+        <div class="contact-form" id="contactForm">
+            <h3>📞 İletişim Bilgilerinizi Paylaşın</h3>
+            <input type="text" id="contactName" placeholder="Adınız Soyadınız" required>
+            <input type="email" id="contactEmail" placeholder="Email Adresiniz" required>
+            <input type="tel" id="contactPhone" placeholder="Telefon Numaranız" required>
+            <input type="text" id="contactMessage" placeholder="Ek mesajınız (opsiyonel)">
+            <button onclick="submitContact()">Bilgilerimi Gönder</button>
+        </div>
+
+        <div class="input-area">
+            <div class="input-group">
+                <input type="text" id="userInput" placeholder="Mesajınızı yazın..." 
+                       onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" id="sendBtn">Gönder</button>
+            </div>
+        </div>
+
+        <div class="embed-info">
+            <h3>🌐 Sitenize Eklemek İçin:</h3>
+            <code>&lt;iframe src="http://localhost:5000/widget" width="400" height="600" frameborder="0"&gt;&lt;/iframe&gt;</code>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const loading = document.getElementById('loading');
+        const contactForm = document.getElementById('contactForm');
+        let messageCount = 0;
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // 3 mesajdan sonra iletişim formu göster
+            if (!isUser) {
+                messageCount++;
+                if (messageCount >= 3 && !localStorage.getItem('contactSubmitted')) {
+                    setTimeout(() => {
+                        contactForm.classList.add('show');
+                    }, 2000);
+                }
+            }
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            userInput.value = '';
+            sendBtn.disabled = true;
+            loading.classList.add('active');
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        api: 'groq'
+                    }),
+                });
+
+                const data = await response.json();
+                addMessage(data.response || data.error);
+            } catch (error) {
+                addMessage('Üzgünüm, bir hata oluştu. Lütfen tekrar deneyin.');
+            } finally {
+                loading.classList.remove('active');
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        async function submitContact() {
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const message = document.getElementById('contactMessage').value.trim();
+
+            if (!name || !email || !phone) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email, phone, message }),
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    contactForm.classList.remove('show');
+                    addMessage('✅ ' + data.message);
+                    localStorage.setItem('contactSubmitted', 'true');
+                }
+            } catch (error) {
+                alert('Bilgileriniz kaydedilirken bir hata oluştu.');
+            }
+        }
+    </script>
+</body>
+</html>
